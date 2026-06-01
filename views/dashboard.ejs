@@ -1,0 +1,57 @@
+<%- include('partials/header', { title: title }) %>
+
+<section class="dashboard-hero">
+  <div class="dashboard-header">
+    <h1>Histórico de Análises</h1>
+    <p>Veja as suas capturas anteriores, a média de pontuações e o total de análises realizadas.</p>
+    <div class="dashboard-summary">
+      <div>
+        <span>Total</span>
+        <strong><%= total %></strong>
+      </div>
+      <div>
+        <span>Média</span>
+        <strong><%= average %>%</strong>
+      </div>
+      <div>
+        <span>Última análise</span>
+        <strong><%= history.length ? new Date(history[0].timestamp).toLocaleString('pt-PT') : 'N/A' %></strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="history-section">
+  <% if (history && history.length > 0) { %>
+    <div class="history-grid">
+      <% history.forEach((entry) => { %>
+        <article class="history-card">
+          <div class="history-thumb">
+            <% if (entry.imageData) { %>
+              <img src="<%= entry.imageData %>" alt="Foto capturada" />
+            <% } else { %>
+              <div class="image-placeholder">Sem imagem</div>
+            <% } %>
+          </div>
+          <div class="history-content">
+            <span class="history-date"><%= new Date(entry.timestamp).toLocaleString('pt-PT') %></span>
+            <h3>Análise #<%= entry.id %></h3>
+            <div class="history-stats">
+              <span>Geral: <strong><%= entry.results.overall %>%</strong></span>
+              <span>Simetria: <strong><%= entry.results.symmetry %>%</strong></span>
+              <span>Proporção: <strong><%= entry.results.proportion %>%</strong></span>
+              <span>Harmonia: <strong><%= entry.results.harmony %>%</strong></span>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="history-empty">
+      <h2>Nenhuma análise registrada ainda</h2>
+      <p>Capture uma foto na página inicial para começar o histórico.</p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

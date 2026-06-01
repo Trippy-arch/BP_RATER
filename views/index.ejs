@@ -1,0 +1,82 @@
+<%- include('partials/header', { title: title }) %>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="tagline">Análise facial instantânea</span>
+    <h1>FaceInsight</h1>
+    <p>Ative a webcam, capture o seu rosto e obtenha uma análise automática de simetria, proporção e harmonia.</p>
+    <button id="startExperience" class="btn-primary btn-large">Iniciar Análise</button>
+  </div>
+  <div class="hero-card">
+    <h2>O que faz</h2>
+    <p>FaceInsight usa FaceAPI.js para detectar o rosto e pontos faciais em tempo real. O histórico é guardado como JSON local no servidor.</p>
+    <div class="hero-list">
+      <div>Webcam em tempo real</div>
+      <div>Captura de fotografia</div>
+      <div>Métricas automáticas</div>
+      <div>Dashboard de histórico</div>
+    </div>
+  </div>
+</section>
+
+<section class="capture-section">
+  <div class="panel capture-panel">
+    <div class="panel-header">
+      <h2>Webcam</h2>
+      <p>Permita o acesso à câmara e capture uma nova fotografia para análise.</p>
+    </div>
+    <div class="camera-grid">
+      <div class="camera-card">
+        <div class="video-frame">
+          <video id="videoElement" autoplay muted playsinline></video>
+          <canvas id="videoOverlay"></canvas>
+        </div>
+        <div class="camera-actions">
+          <button id="captureButton" class="btn-secondary">Capturar Foto</button>
+          <button id="stopButton" class="btn-tertiary">Parar Câmara</button>
+        </div>
+      </div>
+      <div class="camera-card result-panel">
+        <div class="result-card highlight result-score">
+          <h3>Score geral</h3>
+          <strong id="overallScore">0</strong>
+          <p id="scoreLabel">Aguardando captura</p>
+        </div>
+        <div class="metric-bar">
+          <span>Simetria</span>
+          <div class="bar-shell"><div id="symmetryBar" class="bar-fill"></div></div>
+          <strong id="symmetryValue">0%</strong>
+        </div>
+        <div class="metric-bar">
+          <span>Proporção</span>
+          <div class="bar-shell"><div id="proportionBar" class="bar-fill"></div></div>
+          <strong id="proportionValue">0%</strong>
+        </div>
+        <div class="metric-bar">
+          <span>Harmonia</span>
+          <div class="bar-shell"><div id="harmonyBar" class="bar-fill"></div></div>
+          <strong id="harmonyValue">0%</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="analysis-section">
+  <div class="panel analysis-card">
+    <div class="panel-header">
+      <h2>Fotografia capturada</h2>
+      <p>O retrato é processado localmente e enviado para o servidor para registro.</p>
+    </div>
+    <div class="capture-preview">
+      <canvas id="captureCanvas"></canvas>
+      <canvas id="captureOverlay"></canvas>
+    </div>
+    <div class="status-bar">
+      <span id="analysisStatus">Pressione "Capturar Foto" para começar.</span>
+      <button id="analyzeButton" class="btn-primary">Analisar Foto</button>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Câmara - FaceInsight</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #5effd8;
+        }
+        video {
+            width: 100%;
+            max-width: 400px;
+            background: #000;
+            border: 2px solid #5effd8;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #5effd8;
+            color: #0a0e27;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+        }
+        button:hover {
+            background: #4ad5c4;
+        }
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        .status {
+            background: #1a1f3a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            min-height: 60px;
+        }
+        .status.success {
+            border-left: 4px solid #5effd8;
+        }
+        .status.error {
+            border-left: 4px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Teste de Câmara</h1>
+        <p>Este é um teste simples para verificar se a câmara funciona corretamente.</p>
+        
+        <video id="video" autoplay muted playsinline></video>
+        
+        <div>
+            <button id="startBtn" onclick="startCamera()">Iniciar Câmara</button>
+            <button id="stopBtn" onclick="stopCamera()" disabled>Parar Câmara</button>
+        </div>
+        
+        <div class="status" id="status">
+            Aguardando... Clique em "Iniciar Câmara" para começar.
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #333;">
+            <h2>Informações do Sistema</h2>
+            <pre id="info" style="background: #1a1f3a; padding: 10px; border-radius: 8px; overflow-x: auto;"></pre>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const infoDiv = document.getElementById('info');
+
+        // Mostrar informações do sistema
+        function showInfo() {
+            const info = {
+                'Navegador': navigator.userAgent,
+                'getUserMedia disponível': !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                'Protocolo': window.location.protocol,
+                'Host': window.location.host,
+                'Seguro (HTTPS/localhost)': window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            };
+            infoDiv.textContent = JSON.stringify(info, null, 2);
+        }
+
+        async function startCamera() {
+            try {
+                updateStatus('Pedindo permissão da câmara...', 'normal');
+                
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia não disponível neste navegador');
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = stream;
+                
+                // Aguardar que o vídeo esteja pronto
+                await new Promise((resolve) => {
+                    video.onloadedmetadata = () => {
+                        video.play();
+                        resolve();
+                    };
+                });
+
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                updateStatus('✅ Câmara ativa! Resolução: ' + video.videoWidth + 'x' + video.videoHeight, 'success');
+            } catch (error) {
+                let errorMsg = '';
+                if (error.name === 'NotAllowedError') {
+                    errorMsg = 'Permissão de câmara negada. Verifique as definições do navegador.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg = 'Câmara não encontrada. Verifique se tem uma câmara ligada.';
+                } else if (error.name === 'NotSupportedError') {
+                    errorMsg = 'getUserMedia não suportado neste navegador/contexto.';
+                } else {
+                    errorMsg = 'Erro: ' + error.message;
+                }
+                updateStatus(errorMsg, 'error');
+            }
+        }
+
+        function stopCamera() {
+            const stream = video.srcObject;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            updateStatus('Câmara parada.', 'normal');
+        }
+
+        function updateStatus(message, type = 'normal') {
+            status.textContent = message;
+            status.className = 'status ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+        }
+
+        // Inicializar
+        showInfo();
+    </script>
+</body>
+</html>
