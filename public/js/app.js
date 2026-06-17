@@ -66,11 +66,11 @@ const loadFaceModels = async () => {
       throw new Error('FaceAPI não carregou. Recarregue a página.');
     }
 
-    const modelBase = 'https://cdn.jsdelivr.net/npm/face-api.js@0.20.2/weights';
+    const modelBase = '/models';
     await Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri(modelBase),
-      faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelBase)
-    ]);
+    faceapi.nets.tinyFaceDetector.loadFromUri(modelBase),
+    faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelBase)
+]);
     modelsLoaded = true;
     updateButtonState();
     setStatus(cameraReady ? 'Modelos carregados. Capture a foto.' : 'Modelos carregados. Clique em iniciar para abrir a câmara.', 'success');
